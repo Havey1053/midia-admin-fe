@@ -42,10 +42,10 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
   };
   
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md">
+    <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Edit Role
           </h3>
           <button
@@ -70,14 +70,15 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Role Name
             </label>
             <input
               type="text"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              placeholder="Enter role name"
             />
           </div>
           
@@ -86,20 +87,17 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
             {Object.entries(groupedPermissions).map(([group, permissions]) => (
               <div key={group} className="mb-4">
                 <h5 className="text-sm font-medium text-gray-600 mb-2">{group}</h5>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 mt-2">
                   {permissions.map(permission => (
-                    <div key={permission} className="flex items-center">
+                    <label key={permission} className="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300">
                       <input
                         type="checkbox"
-                        id={`permission-${permission}`}
                         checked={selectedPermissions.includes(permission)}
                         onChange={() => togglePermission(permission)}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded-sm"
+                        className="rounded text-blue-600 focus:ring-blue-500 h-4 w-4 border-gray-300 dark:border-gray-600"
                       />
-                      <label htmlFor={`permission-${permission}`} className="ml-2 text-sm text-gray-700">
-                        {permission}
-                      </label>
-                    </div>
+                      <span>{permission}</span>
+                    </label>
                   ))}
                 </div>
               </div>
@@ -110,7 +108,7 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
         <div className="mt-6 flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
           >
             Cancel
           </button>
@@ -166,10 +164,10 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
   };
   
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md">
+    <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Add New Role
           </h3>
           <button
@@ -194,15 +192,15 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Role Name
             </label>
             <input
               type="text"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-              placeholder="e.g., Editor, Viewer, etc."
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              placeholder="Enter role name"
             />
           </div>
           
@@ -211,20 +209,17 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
             {Object.entries(groupedPermissions).map(([group, permissions]) => (
               <div key={group} className="mb-4">
                 <h5 className="text-sm font-medium text-gray-600 mb-2">{group}</h5>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 mt-2">
                   {permissions.map(permission => (
-                    <div key={permission} className="flex items-center">
+                    <label key={permission} className="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300">
                       <input
                         type="checkbox"
-                        id={`new-permission-${permission}`}
                         checked={selectedPermissions.includes(permission)}
                         onChange={() => togglePermission(permission)}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded-sm"
+                        className="rounded text-blue-600 focus:ring-blue-500 h-4 w-4 border-gray-300 dark:border-gray-600"
                       />
-                      <label htmlFor={`new-permission-${permission}`} className="ml-2 text-sm text-gray-700">
-                        {permission}
-                      </label>
-                    </div>
+                      <span>{permission}</span>
+                    </label>
                   ))}
                 </div>
               </div>
@@ -235,7 +230,7 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
         <div className="mt-6 flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
           >
             Cancel
           </button>
