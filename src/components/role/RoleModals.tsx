@@ -77,7 +77,7 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
               type="text"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </div>
           
@@ -94,7 +94,7 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
                         id={`permission-${permission}`}
                         checked={selectedPermissions.includes(permission)}
                         onChange={() => togglePermission(permission)}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded-sm"
                       />
                       <label htmlFor={`permission-${permission}`} className="ml-2 text-sm text-gray-700">
                         {permission}
@@ -201,7 +201,7 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
               type="text"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               placeholder="e.g., Editor, Viewer, etc."
             />
           </div>
@@ -219,7 +219,7 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
                         id={`new-permission-${permission}`}
                         checked={selectedPermissions.includes(permission)}
                         onChange={() => togglePermission(permission)}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded-sm"
                       />
                       <label htmlFor={`new-permission-${permission}`} className="ml-2 text-sm text-gray-700">
                         {permission}

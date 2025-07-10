@@ -131,7 +131,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
             <select
               value={selectedRole}
               onChange={handleRoleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             >
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
@@ -152,7 +152,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
                   key={user.id}
                   className="flex items-center bg-gray-100 rounded-full px-3 py-1"
                 >
-                  <div className="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+                  <div className="shrink-0 h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mr-2">
                     <span className="text-xs text-blue-600 font-medium">
                       {user.name.split(" ").map(n => n[0]).join("")}
                     </span>
@@ -203,7 +203,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
                     onClick={() => toggleUserSelection(user.id)}
                     className="flex items-center p-2 hover:bg-gray-50 cursor-pointer rounded-md"
                   >
-                    <div className="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                    <div className="shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
                       <span className="text-blue-600 font-medium">
                         {user.name.split(" ").map(n => n[0]).join("")}
                       </span>
@@ -381,21 +381,21 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
               
               <div className="grid grid-cols-3 gap-2">
                 {user.stats.total_followers !== undefined && (
-                  <div className="bg-gray-50 p-2 rounded text-center">
+                  <div className="bg-gray-50 p-2 rounded-sm text-center">
                     <p className="text-lg font-semibold">{user.stats.total_followers}</p>
                     <p className="text-xs text-gray-500">Followers</p>
                   </div>
                 )}
                 
                 {user.stats.total_followings !== undefined && (
-                  <div className="bg-gray-50 p-2 rounded text-center">
+                  <div className="bg-gray-50 p-2 rounded-sm text-center">
                     <p className="text-lg font-semibold">{user.stats.total_followings}</p>
                     <p className="text-xs text-gray-500">Following</p>
                   </div>
                 )}
                 
                 {user.stats.total_posts !== undefined && (
-                  <div className="bg-gray-50 p-2 rounded text-center">
+                  <div className="bg-gray-50 p-2 rounded-sm text-center">
                     <p className="text-lg font-semibold">{user.stats.total_posts}</p>
                     <p className="text-xs text-gray-500">Posts</p>
                   </div>

@@ -28,7 +28,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50 dark:bg-linear-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-50 h-50">
@@ -36,7 +36,7 @@ const Login = () => {
           </div>
           <button
             onClick={toggleTheme}
-            className="absolute top-4 right-4 p-2 rounded-full bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 shadow-md"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 focus:outline-hidden focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 shadow-md"
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
             {theme === 'light' ? (
@@ -122,7 +122,7 @@ const Login = () => {
                     ) : (
                       <FiEye className="w-5 h-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors" />
                     )}
-                    <span className="absolute -top-8 right-0 scale-0 transition-all rounded bg-gray-800 dark:bg-gray-700 p-2 text-xs text-white group-hover:scale-100 whitespace-nowrap">
+                    <span className="absolute -top-8 right-0 scale-0 transition-all rounded-sm bg-gray-800 dark:bg-gray-700 p-2 text-xs text-white group-hover:scale-100 whitespace-nowrap">
                       {showPassword ? 'Hide password' : 'Show password'}
                     </span>
                   </label>
@@ -136,7 +136,7 @@ const Login = () => {
 
             <button
               type="submit"
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2.5 rounded-lg font-medium transition-all duration-200 transform hover:translate-y-[-1px] active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2.5 rounded-lg font-medium transition-all duration-200 transform hover:-translate-y-px active:translate-y-0 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
             >
               Sign in
             </button>

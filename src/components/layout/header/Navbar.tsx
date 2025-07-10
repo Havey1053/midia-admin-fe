@@ -55,7 +55,7 @@ const MainContent = () => {
     return (
         <div className={`transition-all duration-300 ${expanded ? 'ml-64' : 'ml-20'} flex-1`}>
             {/* Top header */}
-            <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+            <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-xs">
                 <div className="h-16 px-4 flex items-center justify-between">
                     <div className="flex items-center">
                         <BrandLogo />
@@ -83,7 +83,7 @@ const MainContent = () => {
 
             {/* Content area */}
             <div className="px-6 py-6 w-full min-h-screen">
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 w-full">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xs p-6 w-full">
                     {renderContent()}
                 </div>
             </div>

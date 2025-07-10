@@ -1,6 +1,6 @@
 const BrandLogo = () => {
     return (
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
             <h1
                 className="text-4xl text-black dark:text-neutral-100"
                 style={{
