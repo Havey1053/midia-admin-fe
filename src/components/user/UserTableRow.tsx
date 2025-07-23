@@ -12,6 +12,7 @@ interface UserTableRowProps {
   onViewUser: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (userId: string) => void;
+  onToggleUserStatus?: (userId: string) => void;
   toggleDropdown: (userId: string) => void;
 }
 
@@ -26,12 +27,13 @@ export const UserTableRow = ({
   onViewUser,
   onEditUser,
   onDeleteUser,
+  onToggleUserStatus,
   toggleDropdown
 }: UserTableRowProps) => {
   const userRole = roles.find((role) => role.id === user.roleId);
   const displayName = getDisplayName(user);
   const userInitials = getUserInitials(user);
-  const avatarUrl = user.profile?.avatar_url;
+  const avatarUrl = user.profile?.avatarUrl;
 
   return (
     <tr className="hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -57,9 +59,9 @@ export const UserTableRow = ({
             <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               {user.email}
             </div>
-            {user.user_name && (
+            {(user.user_name || user.username) && (
               <div className="hidden xs:block text-xs text-gray-400 dark:text-gray-500">
-                @{user.user_name}
+                @{user.user_name || user.username}
               </div>
             )}
           </div>
@@ -92,9 +94,11 @@ export const UserTableRow = ({
           isActive={activeDropdown === user.id}
           canEdit={canEdit}
           canDelete={canDelete}
+          userLocked={user.is_locked}
           onView={() => onViewUser(user)}
           onEdit={() => onEditUser(user)}
           onDelete={() => onDeleteUser(user.id)}
+          onToggleStatus={onToggleUserStatus ? () => onToggleUserStatus(user.id) : undefined}
           toggleDropdown={toggleDropdown}
         />
       </td>

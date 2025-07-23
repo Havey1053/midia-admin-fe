@@ -9,7 +9,7 @@ import {
 import Navbar from "./components/layout/header/Navbar";
 import Login from "./components/auth/Login";
 import { Data } from "./store/Data";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { ThemeProvider } from "./store/ThemeContext";
 
 interface ProtectedRouteProps {
@@ -48,6 +48,12 @@ const DashboardLayout = () => {
 };
 
 const App = () => {
+  const initializeAuth = Data((state) => state.initializeAuth);
+  
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
     <ThemeProvider>
       <BrowserRouter>

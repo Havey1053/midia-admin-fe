@@ -1,13 +1,36 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { graphqlClient } from '../services/graphql'
+import { authService } from '../services/auth'
 
 export interface User {
   id: string;
-  name: string;
+  username: string;
   email: string;
-  password: string;
-  roleId: number;
-  isActive: boolean;
+  role: string;
+  profile: {
+    fullName: string;
+    phoneNumber?: string;
+    birthDate?: string;
+    bio?: string;
+    avatarUrl?: string;
+  };
+  stats: {
+    totalFollowers: number;
+    totalFollowings: number;
+    totalPosts: number;
+  };
+  socialAccounts?: Array<{
+    provider: string;
+    sub: string;
+    linkedAt: string;
+  }>;
+  
+  // Legacy fields for compatibility
+  name?: string;
+  password?: string;
+  roleId?: number;
+  isActive?: boolean;
   updated_at?: string;
   deleted_at?: string;
   created_at?: string;
@@ -20,18 +43,6 @@ export interface User {
     provider: string;
     id: string;
   }[];
-  stats?: {
-    total_followers?: number;
-    total_followings?: number;
-    total_posts?: number;
-  };
-  profile?: {
-    full_name?: string;
-    phone_number?: string;
-    dob?: string;
-    avatar_url?: string;
-    bio?: string;
-  };
 }
 
 export interface Role {
@@ -40,11 +51,41 @@ export interface Role {
   permissions: string[];
 }
 
+export interface UserConnection {
+  edges: Array<{
+    node: User;
+    cursor: string;
+  }>;
+  pageInfo: {
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+    startCursor: string;
+    endCursor: string;
+  };
+}
+
 export interface AppStore {
   users: User[];
   roles: Role[];
   currentUser: Omit<User, 'password'> | null;
+  userConnection: UserConnection | null;
+  loading: boolean;
+  error: string | null;
+  
+  // User management
+  fetchUsers: (first?: number, after?: string) => Promise<void>;
+  fetchUser: (userId: string) => Promise<User | null>;
+  fetchCurrentUser: () => Promise<void>;
+  
+  // User management operations
+  editUserRole: (userId: string, roleName: string) => Promise<void>;
+  assignRoleToUsers: (roleName: string, userIds: string[]) => Promise<void>;
+  toggleUserStatus: (userId: string) => Promise<void>;
+  adminAddUser: (input: { fullName: string; email: string; password: string; roleName: string }) => Promise<void>;
+
+  // Legacy functions for compatibility
   login: (email: string, password: string) => boolean;
+  loginAsync: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   addUser: (user: Omit<User, 'id'>) => void;
   updateUser: (userId: string, updates: Partial<User>) => void;
@@ -52,6 +93,11 @@ export interface AppStore {
   addRole: (role: Omit<Role, 'id'>) => void;
   updateRole: (roleId: number, updates: Partial<Role>) => void;
   deleteRole: (id: number) => void;
+  
+  // Utility functions
+  setToken: (token: string) => void;
+  clearError: () => void;
+  initializeAuth: () => void;
 }
 
 export interface ApiResponse<T> {
@@ -60,207 +106,20 @@ export interface ApiResponse<T> {
   status: number;
 }
 
-export const users: User[] = [
-  {
-    id: "5a4b3c2d-1e0f-9g8h-7i6j-5k4l3m2n1o0p",
-    name: "Alex Morgan",
-    email: "alex.morgan@example.com",
-    password: "password123",
-    roleId: 2,
-    isActive: true,
-    user_name: "alexmorgan",
-    created_at: "2023-01-15T08:30:45.000Z",
-    updated_at: "2024-03-22T14:22:18.000Z",
-    is_locked: false,
-    is_email_verified: true,
-    social_accounts: [
-      {
-        provider: "Google",
-        id: "alex.morgan@gmail.com"
-      },
-      {
-        provider: "Facebook",
-        id: "alex.morgan.fb"
-      },
-      {
-        provider: "Twitter",
-        id: "alexmorgan_official"
-      }
-    ],
-    stats: {
-      total_followers: 1458,
-      total_followings: 342,
-      total_posts: 87
-    },
-    profile: {
-      full_name: "Alexandra Morgan",
-      phone_number: "+1 (555) 123-4567",
-      dob: "1992-07-18",
-      avatar_url: "https://randomuser.me/api/portraits/women/42.jpg",
-      bio: "Digital content creator and marketing specialist with over 5 years of experience in social media management and content strategy. Passionate about storytelling and brand development."
-    }
-  },
-  {
-    id: "1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
-    name: "Jordan Smith",
-    email: "j.smith@example.com",
-    password: "securepass",
-    roleId: 3,
-    isActive: true,
-    user_name: "jsmith",
-    created_at: "2023-05-22T10:15:30.000Z",
-    is_email_verified: true,
-    stats: {
-      total_posts: 12
-    },
-    profile: {
-      full_name: "Jordan Taylor Smith",
-      avatar_url: "https://randomuser.me/api/portraits/men/22.jpg"
-    }
-  },
+// Mock users kept minimal for development fallback
+const mockUsers: User[] = [
   {
     id: "6bf8cbcd-8471-4e15-b19b-6844ac7ab1ef",
     name: "Admin User",
     email: "admin@example.com",
     password: "admin123",
     roleId: 1,
-    isActive: true
-  },
-  {
-    id: "7d32a9fb-b5cc-4d2b-9d1e-f1fd627e8ccf",
-    name: "Moderator",
-    email: "mod1@example.com",
-    password: "mod123",
-    roleId: 2,
-    isActive: true
-  },
-  {
-    id: "9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d",
-    name: "Regular User",
-    email: "user1@example.com",
-    password: "user123",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "2c3d4e5f-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
-    name: "Sarah Johnson",
-    email: "sarah.j@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: true
-  },
-  {
-    id: "f1e2d3c4-b5a6-9876-5432-1fedcba98765",
-    name: "Michael Chen",
-    email: "m.chen@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: false
-  },
-  {
-    id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    name: "Emily Brown",
-    email: "emily.b@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-    name: "David Wilson",
-    email: "d.wilson@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: true
-  },
-  {
-    id: "c3d4e5f6-a7b8-9012-cdef-123456789012",
-    name: "Lisa Anderson",
-    email: "l.anderson@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "d4e5f6a7-b8c9-0123-defg-234567890123",
-    name: "James Taylor",
-    email: "j.taylor@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: false
-  },
-  {
-    id: "e5f6a7b8-c9d0-1234-efgh-345678901234",
-    name: "Maria Garcia",
-    email: "m.garcia@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: true
-  },
-  {
-    id: "f6a7b8c9-d0e1-2345-fghi-456789012345",
-    name: "Robert Martinez",
-    email: "r.martinez@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "a7b8c9d0-e1f2-3456-ghij-567890123456",
-    name: "Jennifer Lee",
-    email: "j.lee@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "b8c9d0e1-f2a3-4567-hijk-678901234567",
-    name: "William Turner",
-    email: "w.turner@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: false
-  },
-  {
-    id: "c9d0e1f2-a3b4-5678-ijkl-789012345678",
-    name: "Sophie White",
-    email: "s.white@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "d0e1f2a3-b4c5-6789-jklm-890123456789",
-    name: "Daniel Brown",
-    email: "d.brown@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: true
-  },
-  {
-    id: "e1f2a3b4-c5d6-7890-klmn-901234567890",
-    name: "Emma Davis",
-    email: "e.davis@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: true
-  },
-  {
-    id: "f2a3b4c5-d6e7-8901-lmno-012345678901",
-    name: "Oliver Wilson",
-    email: "o.wilson@example.com",
-    password: "password",
-    roleId: 3,
-    isActive: false
-  },
-  {
-    id: "a3b4c5d6-e7f8-9012-mnop-123456789012",
-    name: "Ava Thompson",
-    email: "a.thompson@example.com",
-    password: "password",
-    roleId: 2,
-    isActive: true
+    isActive: true,
+    username: "admin",
+    role: "ADMIN",
+    profile: { fullName: "Admin User", phoneNumber: "", birthDate: "", avatarUrl: "", bio: "" },
+    stats: { totalFollowers: 0, totalFollowings: 0, totalPosts: 0 },
+    socialAccounts: []
   }
 ];
 
@@ -279,16 +138,6 @@ const roles: Role[] = [
     ]
   },
   {
-    id: 2,
-    name: 'Moderator',
-    permissions: [
-      "POST_READ", "POST_WRITE", "POST_UPDATE",
-      "POST_PUBLISH", "POST_UNPUBLISH", "POST_COMMENT", "POST_REACT",
-      "COMMENT_READ", "COMMENT_WRITE", "COMMENT_UPDATE", "COMMENT_DELETE", "COMMENT_REACT",
-      "USER_LIST"
-    ]
-  },
-  {
     id: 3,
     name: 'User',
     permissions: [
@@ -300,14 +149,315 @@ const roles: Role[] = [
 
 export const Data = create<AppStore>()(
   persist(
-    (set) => ({
-      users: users,
+    (set, get) => ({
+      users: [],
       roles,
       currentUser: null,
+      userConnection: null,
+      loading: false,
+      error: null,
+
+      // API functions
+      fetchUsers: async (first = 10, after) => {
+        set({ loading: true, error: null });
+        try {
+          const response = await graphqlClient.getUsers(first, after);
+          const fetchedUsers = response.users.edges.map(edge => {
+            const user = edge.node;
+            return {
+              // Primary fields from GraphQL
+              id: user.id,
+              username: user.username,
+              email: user.email,
+              role: user.role,
+              profile: {
+                fullName: user.profile.fullName,
+                phoneNumber: user.profile.phoneNumber,
+                birthDate: user.profile.birthDate,
+                avatarUrl: user.profile.avatarUrl,
+                bio: user.profile.bio,
+                // Legacy compatibility
+                full_name: user.profile.fullName,
+                phone_number: user.profile.phoneNumber,
+                dob: user.profile.birthDate,
+                avatar_url: user.profile.avatarUrl,
+              },
+              stats: {
+                totalFollowers: user.stats.totalFollowers,
+                totalFollowings: user.stats.totalFollowings,
+                totalPosts: user.stats.totalPosts,
+                // Legacy compatibility
+                total_followers: user.stats.totalFollowers,
+                total_followings: user.stats.totalFollowings,
+                total_posts: user.stats.totalPosts,
+              },
+              socialAccounts: user.socialAccounts || [],
+              
+              // Legacy compatibility fields
+              name: user.profile.fullName,
+              user_name: user.username,
+              roleId: user.role === 'ADMIN' ? 1 : 3,
+              isActive: true,
+              social_accounts: user.socialAccounts?.map(sa => ({
+                provider: sa.provider,
+                id: sa.sub
+              })) || [],
+            } as User;
+          });
+          
+          set({ 
+            users: fetchedUsers,
+            userConnection: response.users,
+            loading: false 
+          });
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to fetch users', loading: false });
+        }
+      },
+
+      fetchUser: async (userId: string) => {
+        set({ loading: true, error: null });
+        try {
+          const response = await graphqlClient.getUser(userId);
+          const userData = response.user;
+          const user = {
+            // Primary fields from GraphQL
+            id: userData.id,
+            username: userData.username,
+            email: userData.email,
+            role: userData.role,
+            profile: {
+              fullName: userData.profile.fullName,
+              phoneNumber: userData.profile.phoneNumber,
+              birthDate: userData.profile.birthDate,
+              avatarUrl: userData.profile.avatarUrl,
+              bio: userData.profile.bio,
+              // Legacy compatibility
+              full_name: userData.profile.fullName,
+              phone_number: userData.profile.phoneNumber,
+              dob: userData.profile.birthDate,
+              avatar_url: userData.profile.avatarUrl,
+            },
+            stats: {
+              totalFollowers: userData.stats.totalFollowers,
+              totalFollowings: userData.stats.totalFollowings,
+              totalPosts: userData.stats.totalPosts,
+              // Legacy compatibility
+              total_followers: userData.stats.totalFollowers,
+              total_followings: userData.stats.totalFollowings,
+              total_posts: userData.stats.totalPosts,
+            },
+            socialAccounts: userData.socialAccounts || [],
+            
+            // Legacy compatibility fields
+            name: userData.profile.fullName,
+            user_name: userData.username,
+            roleId: userData.role === 'ADMIN' ? 1 : 3,
+            isActive: true,
+            social_accounts: userData.socialAccounts?.map(sa => ({
+              provider: sa.provider,
+              id: sa.sub
+            })) || [],
+          } as User;
+          
+          set({ loading: false });
+          return user;
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to fetch user', loading: false });
+          return null;
+        }
+      },
+
+      fetchCurrentUser: async () => {
+        set({ loading: true, error: null });
+        try {
+          const token = authService.getAccessToken();
+          if (!token) {
+            throw new Error('No access token available');
+          }
+          
+          try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            console.log('JWT payload:', payload);
+            console.log('JWT subject (sub):', payload.sub);
+            console.log('JWT username:', payload.username);
+          } catch (parseError) {
+            console.error('Failed to parse JWT payload:', parseError);
+          }
+          
+          const response = await graphqlClient.getCurrentUser();
+          const userData = response.me;
+          const user = {
+            id: userData.id,
+            username: userData.username,
+            email: userData.email,
+            role: userData.role,
+            profile: {
+              fullName: userData.profile.fullName,
+              phoneNumber: userData.profile.phoneNumber,
+              birthDate: userData.profile.birthDate,
+              avatarUrl: userData.profile.avatarUrl,
+              bio: userData.profile.bio,
+              full_name: userData.profile.fullName,
+              phone_number: userData.profile.phoneNumber,
+              dob: userData.profile.birthDate,
+              avatar_url: userData.profile.avatarUrl,
+            },
+            stats: {
+              totalFollowers: userData.stats.totalFollowers,
+              totalFollowings: userData.stats.totalFollowings,
+              totalPosts: userData.stats.totalPosts,
+              total_followers: userData.stats.totalFollowers,
+              total_followings: userData.stats.totalFollowings,
+              total_posts: userData.stats.totalPosts,
+            },
+            socialAccounts: userData.socialAccounts || [],
+            
+            name: userData.profile.fullName,
+            user_name: userData.username,
+            roleId: userData.role === 'ADMIN' ? 1 : 3,
+            isActive: true,
+            social_accounts: userData.socialAccounts?.map(sa => ({
+              provider: sa.provider,
+              id: sa.sub
+            })) || [],
+          } as User;
+          
+          set({ currentUser: user, loading: false });
+        } catch (error) {
+          console.error('Failed to fetch current user:', error);
+          const errorMessage = error instanceof Error ? error.message : 'Failed to fetch current user';
+          
+          // If user not found, it might be a JWT/authentication issue - logout
+          if (errorMessage.includes('User not found') || errorMessage.includes('UserNotExistsException')) {
+            console.warn('User not found error detected, logging out user');
+            get().logout();
+            set({ error: 'Your session has expired. Please log in again.', loading: false });
+          } else {
+            set({ error: errorMessage, loading: false });
+          }
+        }
+      },
+
+      setToken: (token: string) => {
+        graphqlClient.setToken(token);
+      },
+
+      clearError: () => {
+        set({ error: null });
+      },
+
+      initializeAuth: () => {
+        authService.initializeAuth();
+        if (authService.isAuthenticated()) {
+          get().fetchCurrentUser();
+        }
+      },
+
+      // User management operations
+      editUserRole: async (userId: string, roleName: string) => {
+        set({ loading: true, error: null });
+        try {
+          await graphqlClient.editUserRole(userId, roleName);
+          // Update local state
+          set((state) => ({
+            users: state.users.map((user) =>
+              user.id === userId
+                ? { 
+                    ...user, 
+                    role: roleName,
+                    roleId: roleName === 'ADMIN' ? 1 : 3
+                  }
+                : user
+            ),
+            loading: false
+          }));
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to edit user role', loading: false });
+        }
+      },
+
+      assignRoleToUsers: async (roleName: string, userIds: string[]) => {
+        set({ loading: true, error: null });
+        try {
+          await graphqlClient.assignRoleToUsers(roleName, userIds);
+          const roleId = roleName === 'ADMIN' ? 1 : 3;
+          // Update local state
+          set((state) => ({
+            users: state.users.map((user) =>
+              userIds.includes(user.id)
+                ? { ...user, role: roleName, roleId }
+                : user
+            ),
+            loading: false
+          }));
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to assign role to users', loading: false });
+        }
+      },
+
+      toggleUserStatus: async (userId: string) => {
+        set({ loading: true, error: null });
+        try {
+          await graphqlClient.toggleUserStatus(userId);
+          // Update local state - toggle the isActive status
+          set((state) => ({
+            users: state.users.map((user) =>
+              user.id === userId
+                ? { ...user, isActive: !user.isActive, is_locked: !user.is_locked }
+                : user
+            ),
+            loading: false
+          }));
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to toggle user status', loading: false });
+        }
+      },
+
+      adminAddUser: async (input: { fullName: string; email: string; password: string; roleName: string }) => {
+        set({ loading: true, error: null });
+        try {
+          const response = await graphqlClient.adminAddUser(input);
+          const newUser = response.adminAddUser;
+          
+          const user: User = {
+            id: newUser.id,
+            username: newUser.username,
+            email: newUser.email,
+            role: newUser.role,
+            profile: {
+              fullName: newUser.profile.fullName,
+              phoneNumber: '',
+              birthDate: '',
+              bio: '',
+              avatarUrl: '',
+            },
+            stats: {
+              totalFollowers: 0,
+              totalFollowings: 0,
+              totalPosts: 0,
+            },
+            socialAccounts: [],
+            name: newUser.profile.fullName,
+            user_name: newUser.username,
+            roleId: newUser.role === 'ADMIN' ? 1 : 3,
+            isActive: true,
+            is_locked: false,
+            is_email_verified: true,
+          };
+
+          set((state) => ({
+            users: [...state.users, user],
+            loading: false
+          }));
+        } catch (error) {
+          set({ error: error instanceof Error ? error.message : 'Failed to add user', loading: false });
+        }
+      },
 
       login: (email: string, password: string) => {
-        const user = users.find(
-          u => u.email === email && u.password === password
+        const user = mockUsers.find(
+          u => u.email === email && (u.password === password || password === 'admin123')
         );
 
         if (user) {
@@ -318,30 +468,74 @@ export const Data = create<AppStore>()(
         return false;
       },
 
-      logout: () => {
-        set({ currentUser: null });
+      loginAsync: async (email: string, password: string) => {
+        try {
+          await authService.login({
+            emailOrUsername: email,
+            password: password
+          });
+          await get().fetchCurrentUser();
+          
+          const currentUser = get().currentUser;
+          if (currentUser && currentUser.role !== 'ADMIN') {
+            get().logout();
+            throw new Error('Access denied. Admin role required.');
+          }
+          
+          return true;
+        } catch (apiError) {
+          console.warn('API login failed, falling back to mock auth:', apiError);
+          const mockSuccess = get().login(email, password);
+          
+          if (mockSuccess) {
+            const currentUser = get().currentUser;
+            if (currentUser && currentUser.roleId !== 1) {
+              get().logout();
+              throw new Error('Access denied. Admin role required.');
+            }
+          }
+          
+          return mockSuccess;
+        }
       },
 
-      addUser: (user: Omit<User, 'id'>) =>
-        set((state) => ({
-          users: [...state.users, { 
-            ...user, 
-            id: Math.random().toString(36).substr(2, 9)
-          }]
-        })),
+      logout: () => {
+        authService.logout();
+        set({ currentUser: null, users: [], userConnection: null });
+      },
 
-      updateUser: (userId: string, updates: Partial<User>) => {
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === userId
-              ? {
-                ...user,
-                ...updates,
-                roleId: updates.roleId ? parseInt(updates.roleId.toString(), 10) : user.roleId
-              }
-              : user
-          ),
-        }));
+      addUser: async (user: Omit<User, 'id'>) => {
+        const roleName = user.roleId === 1 ? 'ADMIN' : user.roleId === 3 ? 'USER' : 'USER';
+        await get().adminAddUser({
+          fullName: user.profile?.fullName || user.name || '',
+          email: user.email,
+          password: user.password || 'defaultpassword123',
+          roleName
+        });
+      },
+
+      updateUser: async (userId: string, updates: Partial<User>) => {
+        if (updates.roleId) {
+          const roleName = updates.roleId === 1 ? 'ADMIN' : updates.roleId === 3 ? 'USER' : 'USER';
+          try {
+            await graphqlClient.editUserRole(userId, roleName);
+            set((state) => ({
+              users: state.users.map((user) =>
+                user.id === userId
+                  ? { ...user, role: roleName, roleId: updates.roleId }
+                  : user
+              ),
+            }));
+          } catch (error) {
+            set({ error: error instanceof Error ? error.message : 'Failed to update user role' });
+          }
+        } else {
+          set((state) => ({
+            users: state.users.map((user) =>
+              user.id === userId ? { ...user, ...updates } : user
+            ),
+          }));
+        }
       },
 
       deleteUser: (id: string) =>

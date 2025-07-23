@@ -12,6 +12,7 @@ interface UserTableBodyProps {
   onViewUser: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (userId: string) => void;
+  onToggleUserStatus?: (userId: string) => void;
   toggleDropdown: (userId: string) => void;
 }
 
@@ -26,6 +27,7 @@ export const UserTableBody = ({
   onViewUser,
   onEditUser,
   onDeleteUser,
+  onToggleUserStatus,
   toggleDropdown
 }: UserTableBodyProps) => {
   return (
@@ -43,6 +45,7 @@ export const UserTableBody = ({
           onViewUser={onViewUser}
           onEditUser={onEditUser}
           onDeleteUser={onDeleteUser}
+          onToggleUserStatus={onToggleUserStatus}
           toggleDropdown={toggleDropdown}
         />
       ))}
