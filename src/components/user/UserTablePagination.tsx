@@ -6,7 +6,11 @@ interface UserTablePaginationProps {
   indexOfFirstUser: number;
   indexOfLastUser: number;
   totalUsers: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
   onPageChange: (pageNumber: number) => void;
+  onNextPage: () => void;
+  onPreviousPage: () => void;
 }
 
 export const UserTablePagination = ({
@@ -16,24 +20,28 @@ export const UserTablePagination = ({
   indexOfFirstUser,
   indexOfLastUser,
   totalUsers,
-  onPageChange
+  hasNextPage,
+  hasPreviousPage,
+  onPageChange,
+  onNextPage,
+  onPreviousPage
 }: UserTablePaginationProps) => {
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between mt-6 space-y-3 sm:space-y-0">
       <div className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 text-center sm:text-left">
         Showing <span className="font-medium">{indexOfFirstUser + 1}</span> to{" "}
         <span className="font-medium">
-          {Math.min(indexOfLastUser, totalUsers)}
+          {indexOfLastUser}
         </span>{" "}
-        of <span className="font-medium">{totalUsers}</span> results
+        of <span className="font-medium">{totalUsers}{hasNextPage ? '+' : ''}</span> results
       </div>
 
       <nav className="relative z-0 inline-flex rounded-md shadow-xs -space-x-px" aria-label="Pagination">
         <button
-          onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-          disabled={currentPage === 1}
+          onClick={onPreviousPage}
+          disabled={!hasPreviousPage}
           className={`relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium ${
-            currentPage === 1
+            !hasPreviousPage
               ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
               : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
           }`}
@@ -120,10 +128,10 @@ export const UserTablePagination = ({
         </span>
 
         <button
-          onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-          disabled={currentPage === totalPages}
+          onClick={onNextPage}
+          disabled={!hasNextPage}
           className={`relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium ${
-            currentPage === totalPages
+            !hasNextPage
               ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
               : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
           }`}

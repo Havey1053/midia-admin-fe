@@ -15,18 +15,7 @@ interface ExtendedUser extends User {
     provider: string;
     id: string;
   }[];
-  stats?: {
-    total_followers?: number;
-    total_followings?: number;
-    total_posts?: number;
-  };
-  profile?: {
-    full_name?: string;
-    phone_number?: string;
-    dob?: string;
-    avatar_url?: string;
-    bio?: string;
-  };
+  stats: User["stats"];
 }
 
 export interface AssignRoleModalProps {
@@ -81,7 +70,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
 
   const filteredUsers = users.filter(user =>
     !selectedUsers.includes(user.id) &&
-    (user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
@@ -154,7 +143,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
                 >
                   <div className="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mr-2">
                     <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                      {user.name.split(" ").map(n => n[0]).join("")}
+                      {user.username.split(" ").map(n => n[0]).join("")}
                     </span>
                   </div>
                   <span className="text-sm text-gray-700 dark:text-gray-300">{user.name}</span>
@@ -205,7 +194,7 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
                   >
                     <div className="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                       <span className="text-blue-600 dark:text-blue-400 font-medium">
-                        {user.name.split(" ").map(n => n[0]).join("")}
+                        {user.username.split(" ").map(n => n[0]).join("")}
                       </span>
                     </div>
                     <div className="ml-3">
@@ -243,8 +232,8 @@ export const AssignRoleModal = ({ roles, users, onClose, onSave }: AssignRoleMod
 
 export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps) => {
   const userRole = roles.find(role => role.id === user.roleId);
-  const displayName = user.profile?.full_name || user.user_name || user.name;
-  const avatarUrl = user.profile?.avatar_url;
+  const displayName = user.profile?.fullName || user.user_name || user.name;
+  const avatarUrl = user.profile?.avatarUrl;
   
   const formatDate = (dateString?: string) => {
     if (!dateString) return null;
@@ -288,7 +277,7 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
           ) : (
             <div className="h-24 w-24 rounded-full bg-blue-100 flex items-center justify-center mb-4">
               <span className="text-blue-600 font-medium text-3xl">
-                {displayName.split(" ").map(n => n[0]).join("")}
+                {(displayName ?? "").split(" ").map(n => n[0]).join("")}
               </span>
             </div>
           )}
@@ -352,17 +341,17 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
             <div className="border-b pb-4">
               <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Profile Information</h5>
               
-              {user.profile.phone_number && (
+              {user.profile.phoneNumber && (
                 <div className="mb-2">
                   <p className="text-xs text-gray-500 dark:text-gray-400">Phone Number</p>
-                  <p className="text-sm text-gray-900 dark:text-white">{user.profile.phone_number}</p>
+                  <p className="text-sm text-gray-900 dark:text-white">{user.profile.phoneNumber}</p>
                 </div>
               )}
               
-              {user.profile.dob && (
+              {user.profile.birthDate && (
                 <div className="mb-2">
                   <p className="text-xs text-gray-500 dark:text-gray-400">Date of Birth</p>
-                  <p className="text-sm text-gray-900 dark:text-white">{user.profile.dob}</p>
+                  <p className="text-sm text-gray-900 dark:text-white">{user.profile.birthDate}</p>
                 </div>
               )}
               
@@ -380,23 +369,23 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
               <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Statistics</h5>
               
               <div className="grid grid-cols-3 gap-2">
-                {user.stats.total_followers !== undefined && (
+                {user.stats.totalFollowers !== undefined && (
                   <div className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-center">
-                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.total_followers}</p>
+                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.totalFollowers}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Followers</p>
                   </div>
                 )}
                 
-                {user.stats.total_followings !== undefined && (
+                {user.stats.totalFollowings !== undefined && (
                   <div className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-center">
-                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.total_followings}</p>
+                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.totalFollowings}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Following</p>
                   </div>
                 )}
                 
-                {user.stats.total_posts !== undefined && (
+                {user.stats.totalPosts !== undefined && (
                   <div className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-center">
-                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.total_posts}</p>
+                    <p className="text-lg font-semibold text-gray-900 dark:text-white">{user.stats.totalPosts}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Posts</p>
                   </div>
                 )}
@@ -404,19 +393,25 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
             </div>
           )}
           
-          {user.social_accounts && user.social_accounts.length > 0 && (
+          {((user.socialAccounts && user.socialAccounts.length > 0) || (user.social_accounts && user.social_accounts.length > 0)) && (
             <div className="border-b pb-4">
               <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Connected Accounts</h5>
               
               <div className="space-y-2">
-                {user.social_accounts.map((account, index) => (
+                {(user.socialAccounts || user.social_accounts || []).map((account, index) => (
                   <div key={index} className="flex items-center">
                     <div className="h-8 w-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mr-2">
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{account.provider.charAt(0).toUpperCase()}</span>
+                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{account.provider?.charAt(0).toUpperCase()}</span>
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{account.provider}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{account.id}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {"id" in account
+                          ? account.id
+                          : "sub" in account
+                          ? account.sub
+                          : ""}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -461,4 +456,4 @@ export const UserProfileModal = ({ user, roles, onClose }: UserProfileModalProps
       </div>
     </div>
   );
-}; 
+};

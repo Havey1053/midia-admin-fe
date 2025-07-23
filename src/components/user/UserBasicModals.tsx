@@ -51,7 +51,7 @@ export const EditRoleModal = ({ user, roles, onClose, onSave }: EditRoleModalPro
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
             Select Role
           </label>
           <select
@@ -88,8 +88,20 @@ export const EditRoleModal = ({ user, roles, onClose, onSave }: EditRoleModalPro
 
 export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
   const [formData, setFormData] = useState<Omit<User, 'id'>>({
-    name: '',
+    username: '',
     email: '',
+    role: roles[0]?.name || 'User',
+    profile: {
+      fullName: '',
+    },
+    stats: {
+      totalFollowers: 0,
+      totalFollowings: 0,
+      totalPosts: 0,
+    },
+    socialAccounts: [],
+    // Legacy compatibility
+    name: '',
     password: '',
     roleId: roles[0]?.id || 1,
     isActive: true,
@@ -102,10 +114,21 @@ export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: name === 'roleId' ? Number(value) : value
-    }));
+    if (name === 'fullName') {
+      setFormData(prev => ({
+        ...prev,
+        name: value,
+        profile: {
+          ...prev.profile,
+          fullName: value
+        }
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: name === 'roleId' ? Number(value) : value
+      }));
+    }
   };
 
   return (
@@ -137,13 +160,13 @@ export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
               Full Name
             </label>
             <input
               type="text"
-              name="name"
-              value={formData.name}
+              name="fullName"
+              value={formData.profile?.fullName || formData.name || ''}
               onChange={handleInputChange}
               required
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
@@ -151,7 +174,7 @@ export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
               Email
             </label>
             <input
@@ -165,7 +188,7 @@ export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
               Password
             </label>
             <input
@@ -179,7 +202,7 @@ export const AddUserModal = ({ roles, onClose, onSave }: AddUserModalProps) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-white mb-1">
               Role
             </label>
             <select

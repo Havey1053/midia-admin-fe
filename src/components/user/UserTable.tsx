@@ -15,13 +15,18 @@ interface UserTableProps {
   indexOfFirstUser: number;
   indexOfLastUser: number;
   totalUsers: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
   getDisplayName: (user: User) => string;
   getUserInitials: (user: User) => string;
   onViewUser: (user: User) => void;
   onEditUser: (user: User) => void;
   onDeleteUser: (userId: string) => void;
+  onToggleUserStatus?: (userId: string) => void;
   toggleDropdown: (userId: string) => void;
   onPageChange: (pageNumber: number) => void;
+  onNextPage: () => void;
+  onPreviousPage: () => void;
 }
 
 export const UserTable = ({
@@ -36,13 +41,18 @@ export const UserTable = ({
   indexOfFirstUser,
   indexOfLastUser,
   totalUsers,
+  hasNextPage,
+  hasPreviousPage,
   getDisplayName,
   getUserInitials,
   onViewUser,
   onEditUser,
   onDeleteUser,
+  onToggleUserStatus,
   toggleDropdown,
-  onPageChange
+  onPageChange,
+  onNextPage,
+  onPreviousPage
 }: UserTableProps) => {
   return (
     <div>
@@ -61,6 +71,7 @@ export const UserTable = ({
               onViewUser={onViewUser}
               onEditUser={onEditUser}
               onDeleteUser={onDeleteUser}
+              onToggleUserStatus={onToggleUserStatus}
               toggleDropdown={toggleDropdown}
             />
           </table>
@@ -74,7 +85,11 @@ export const UserTable = ({
         indexOfFirstUser={indexOfFirstUser}
         indexOfLastUser={indexOfLastUser}
         totalUsers={totalUsers}
+        hasNextPage={hasNextPage}
+        hasPreviousPage={hasPreviousPage}
         onPageChange={onPageChange}
+        onNextPage={onNextPage}
+        onPreviousPage={onPreviousPage}
       />
     </div>
   );

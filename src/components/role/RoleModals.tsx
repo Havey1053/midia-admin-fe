@@ -83,10 +83,10 @@ export const EditRoleModal = ({ role, onClose, onSave }: EditRoleModalProps) => 
           </div>
           
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-2">Permissions</h4>
+            <h4 className="text-sm font-medium dark:text-gray-300 mb-2">Permissions</h4>
             {Object.entries(groupedPermissions).map(([group, permissions]) => (
               <div key={group} className="mb-4">
-                <h5 className="text-sm font-medium text-gray-600 mb-2">{group}</h5>
+                <h5 className="text-sm font-medium dark:text-gray-400 mb-2">{group}</h5>
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   {permissions.map(permission => (
                     <label key={permission} className="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300">
@@ -205,10 +205,10 @@ export const AddRoleModal = ({ onClose, onSave }: AddRoleModalProps) => {
           </div>
           
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-2">Permissions</h4>
+            <h4 className="text-sm font-medium dark:text-gray-300 mb-2">Permissions</h4>
             {Object.entries(groupedPermissions).map(([group, permissions]) => (
               <div key={group} className="mb-4">
-                <h5 className="text-sm font-medium text-gray-600 mb-2">{group}</h5>
+                <h5 className="text-sm font-medium dark:text-gray-400 mb-2">{group}</h5>
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   {permissions.map(permission => (
                     <label key={permission} className="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300">

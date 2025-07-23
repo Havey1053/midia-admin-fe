@@ -10,20 +10,24 @@ import BrandLogo from "../layout/header/BrandLogo";
 import { useTheme } from "../../store/ThemeContext";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState(""); // Accepts email or username
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const login = Data((state) => state.login);
   const { theme, toggleTheme } = useTheme();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const success = login(email, password);
-    if (!success) {
-      setError("Invalid email or password");
+    try {
+      // Pass identifier instead of email
+      const success = await Data.getState().loginAsync(identifier, password);
+      if (!success) {
+        setError("Invalid email/username or password");
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Login failed");
     }
   };
 
@@ -84,15 +88,15 @@ const Login = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Email Address
+                Email or Username
               </label>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="you@example.com"
+                placeholder="you@example.com or username"
               />
             </div>
 
@@ -130,7 +134,6 @@ const Login = () => {
               </div>
 
               <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Must be at least 8 characters
               </div>
             </div>
 
@@ -141,25 +144,6 @@ const Login = () => {
               Sign in
             </button>
           </form>
-
-          <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Test Accounts</h3>
-            <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              {[
-                { email: "admin@example.com", password: "admin123" },
-                { email: "mod1@example.com", password: "mod123" },
-                { email: "user1@example.com", password: "user123" },
-              ].map((account, index) => (
-                <div
-                  key={index}
-                  className="p-2 bg-gray-50 dark:bg-gray-700 rounded-lg flex justify-between items-center hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-                >
-                  <span>{account.email}</span>
-                  <span className="text-gray-400 dark:text-gray-500">{account.password}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

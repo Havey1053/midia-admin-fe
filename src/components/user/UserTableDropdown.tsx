@@ -4,9 +4,11 @@ interface UserTableDropdownProps {
   isActive: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  userLocked?: boolean;
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onToggleStatus?: () => void;
   toggleDropdown: (userId: string) => void;
 }
 
@@ -15,9 +17,11 @@ export const UserTableDropdown = ({
   isActive,
   canEdit,
   canDelete,
+  userLocked,
   onView,
   onEdit,
   onDelete,
+  onToggleStatus,
   toggleDropdown
 }: UserTableDropdownProps) => {
   return (
@@ -72,8 +76,24 @@ export const UserTableDropdown = ({
                 <svg className="mr-3 h-5 w-5 text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                 </svg>
-                Edit
+                Edit Role
               </button>
+              {onToggleStatus && (
+                <button
+                  className="text-gray-700 dark:text-gray-300 group flex items-center px-4 py-2 text-sm w-full hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
+                  role="menuitem"
+                  onClick={onToggleStatus}
+                >
+                  <svg className="mr-3 h-5 w-5 text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    {userLocked ? (
+                      <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                    ) : (
+                      <path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 015.905-.75 1 1 0 001.937-.5A5.002 5.002 0 0010 2z" />
+                    )}
+                  </svg>
+                  {userLocked ? 'Unlock User' : 'Lock User'}
+                </button>
+              )}
             </div>
           )}
 
